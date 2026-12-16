@@ -79,6 +79,20 @@
       text-decoration: underline;
     }
 
+    .lede {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 1.1rem;
+      margin: 1.75rem 0 0.5rem 0;
+    }
+    .benefits {
+      padding-left: 1.25rem;
+    }
+    .benefits li {
+      margin: 0.5rem 0;
+    }
     @media (max-width: 600px) {
       .spec-entry {
         padding-left: 0.5rem;
@@ -103,8 +117,21 @@
 <body>
   <h1>Inference Supply Chain Protocol</h1>
   <p class="header-links">ISPP · Working drafts · <a href="https://github.com/tempoxyz/mpp-specs">Publishing stack credits</a></p>
-  <p>A protocol for accountable inference, from hardware to client.</p>
-  <p>Explore signed evidence of where inference runs, how its model was trained, and who authorizes an agent to use it. These drafts are proposals, not an implemented compliance system.</p>
+  <p class="lede">Check which model answered, on which hardware, run by whom, on behalf of which agent.</p>
+  <p>An inference API today returns text and a model name, and the client takes the rest on trust. It cannot tell whether the named model actually ran, whether it ran unmodified, where the hardware is, or who operates it. A provider that does everything right cannot prove it either. ISPP attaches signed evidence to ordinary inference calls so that each of these answers can be verified.</p>
+  <h2>What each party gets</h2>
+  <ul class="benefits">
+    <li><strong>API clients</strong> get a signed receipt for every request that binds their exact request, the exact model weights and the output. A cheaper model, a quantized copy or a modified runtime fails verification instead of passing unnoticed.</li>
+    <li><strong>People who run agents</strong> give each agent a scoped, expiring mandate covering endpoints, models and token budgets. A provider can tell an authorized agent from a leaked API key, and every request traces back to an accountable principal.</li>
+    <li><strong>Operators and hosts</strong> prove the hardware and runtime they serve from, so they can compete on evidence rather than on promises in their terms of service.</li>
+    <li><strong>Model publishers</strong> sign a manifest of their weights and training lineage. Deployments of the real model can be told apart from copies, merges and distillations, and every provenance claim stays attributed to whoever made it.</li>
+    <li><strong>Auditors and policy makers</strong> can replay a decision: which policy admitted a request, which issuer vouched for each claim, and which claims nobody independently checked.</li>
+  </ul>
+  <h2>What stays the same</h2>
+  <p>Chat Completions and Open Responses request and response bodies are unchanged, streaming included. Evidence moves through opt-in headers and separate endpoints, so existing clients keep working and evidence-aware clients add a thin adapter.</p>
+  <h2>What it does not do</h2>
+  <p>A signature proves who made a claim, not that the claim is true. ISPP alone cannot stop hardware smuggling, prove physical location from a device key, or bind hardware that does not take part. These drafts are a proposal; nothing here is implemented or certified yet.</p>
+  <h2>Drafts</h2>
 
   <div class="tree">
 {% for section in sections %}

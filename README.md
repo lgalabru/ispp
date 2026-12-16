@@ -1,6 +1,8 @@
 # ISPP: Inference Supply Chain Protocol
 
-Working drafts for accountable inference from hardware to client. We explore hardware-backed evidence, operator accountability, workload identity, and Know Your Agent delegation through OpenAI-compatible APIs.
+Working drafts of a protocol that lets an inference client check which model answered, on which hardware, run by whom, on behalf of which agent. Today the client takes all of that on trust. ISPP attaches signed evidence to ordinary OpenAI-compatible calls: clients get per-request receipts that catch model substitution, agents carry scoped mandates that trace back to an accountable principal, operators and model publishers can prove what they serve, and auditors can replay each admission decision. Request and response bodies stay unchanged.
+
+Read it at https://lgalabru.github.io/ispp/.
 
 Start with [the API contracts](docs/CONTRACTS.md), [the design](docs/DESIGN.md), [the exploration](docs/rfd/0001-inference-supply-chain.md), and [the research](docs/RESEARCH.md). This is a proposal, not a deployed protocol or a claim of regulatory compliance.
 
