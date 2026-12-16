@@ -54,7 +54,7 @@ A device identity does not prove physical location, lawful ownership, training r
 
 # Security and privacy considerations
 
-Reject replayed challenges and substitutions of model, request, output, or audience. Bind session keys to fresh device evidence to resist relay attacks. Define revocation checks at admission and receipt verification. The Wire Protocol and API draft defines prototype limits, binding bytes, and validation order. The Post-Quantum Security draft defines the required cryptographic suite and remaining release gates.
+Reject replayed challenges and substitutions of model, request, output, or audience. Bind session keys to fresh device evidence to resist relay attacks. Define revocation checks at admission and receipt verification. The Wire Protocol and API draft defines prototype limits, binding bytes, and validation order. It also defines the required cryptographic suite.
 
 Prompt and output hashes can reveal low-entropy content. Use privacy-reviewed commitments and access-controlled evidence storage. Public logs must not expose prompts, stable device identifiers, or principal identity. Define retention, audit authority, and deletion policies independently of cryptographic validity.
 

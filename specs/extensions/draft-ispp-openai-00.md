@@ -216,11 +216,11 @@ After finalization, 200 carries the flattened JWS envelope:
 {
   "protected": "<base64url-protected-header>",
   "payload": "<base64url-canonical-receipt-payload>",
-  "signature": "<base64url-ML-DSA-65-signature>"
+  "signature": "<base64url-Ed25519-signature>"
 }
 ~~~
 
-The adapter verifies the signature, trusted workload key, admission reference, model manifest, output commitment, and status according to the wire and PQ profiles. Decoding the payload is not verification. Follow the receipt's model manifest to inspect training lineage and issuer claims; the receipt does not turn those claims into independently audited facts.
+The adapter verifies the signature, trusted workload key, admission reference, model manifest, output commitment, and status according to the wire profile. Decoding the payload is not verification. Follow the receipt's model manifest to inspect training lineage and issuer claims; the receipt does not turn those claims into independently audited facts.
 
 ## Admission failure
 

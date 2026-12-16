@@ -34,8 +34,8 @@ ISPP transports evidence and records policy decisions. Authorities define accept
 
 Markdown specifications compile through kramdown-rfc and xml2rfc. Jinja renders the index with the CSS used by paymentauth.org. The generated site is static. Network and PDF tooling dominate build time; the serving path requires no application server, database, or JavaScript.
 
-## Wire contract and post-quantum security
+## Wire contract
 
-[CONTRACTS.md](CONTRACTS.md) points to the proposed payload and HTTP definitions. Admission is a separate authenticated exchange so large signatures stay out of headers. Requests and output streams bind to exact representation bytes. The strict profile uses ML-DSA-65 signatures, SHA-384 commitments, and hybrid ML-KEM transport key establishment. Full PQ assurance also requires PQ peer authentication and a PQ-protected hardware trust chain. Classical dependencies reject strict admission. These requirements are specified but not implemented.
+[CONTRACTS.md](CONTRACTS.md) points to the proposed payload and HTTP definitions. Admission is a separate authenticated exchange so evidence chains stay out of headers. Requests and output streams bind to exact representation bytes. The suite uses Ed25519 signatures and SHA-384 commitments. These requirements are specified but not implemented.
 
-See [ADR 0001](adr/0001-pq-wire-profile.md) for the proposed choices and [research](RESEARCH.md) for the dated standards review.
+See [ADR 0001](adr/0001-wire-profile.md) for the proposed choices.

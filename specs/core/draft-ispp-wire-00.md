@@ -47,15 +47,27 @@ The following prototype limits bound memory, verification work, and replay stora
 
 Reject oversized bodies before parsing. Bound decompressed bytes too. `ispp/0` inference requires identity content encoding, rejects query strings, and accepts only the two exact inference paths listed below. This removes ambiguous request-target and content normalization.
 
+# Cryptographic suite
+
+`ispp/0` defines one suite, `ispp-1`. There is no algorithm negotiation and no fallback within it.
+
+| Purpose | Required primitive or mechanism |
+| --- | --- |
+| ISPP object signatures | Ed25519, JWS `EdDSA` per RFC 8037 |
+| Artifact and evidence digests | SHA-384 |
+| Transport | HTTPS over TLS 1.3 |
+
+Reject unknown algorithms and `none`. Bind the suite into challenge state and signed admission; the client independently pins its minimum acceptable suite and policy digest.
+
 # Signed envelope
 
 Use flattened JWS JSON serialization with exactly `protected`, `payload`, and `signature`. No unprotected header, detached payload, remote key URL, or embedded self-trusted key is allowed. The decoded protected header has exactly these members:
 
 ~~~json
-{"alg":"ML-DSA-65","kid":"operator-2026-01","typ":"ispp+jws"}
+{"alg":"EdDSA","kid":"operator-2026-01","typ":"ispp+jws"}
 ~~~
 
-`payload` is base64url of canonical payload bytes. Sign and verify the standard JWS signing input, ASCII protected encoding, dot, payload encoding, using RFC 9964. The verifier MUST check that decoded payload bytes equal their canonical encoding. Resolve `kid` only within the configured trust record for `iss`. A signature proves control of a key; the trust record separately authorizes object types and claims.
+`payload` is base64url of canonical payload bytes. Sign and verify the standard JWS signing input, ASCII protected encoding, dot, payload encoding, using Ed25519 per RFC 8037. The verifier MUST check that decoded payload bytes equal their canonical encoding. Resolve `kid` only within the configured trust record for `iss`. A signature proves control of a key; the trust record separately authorizes object types and claims.
 
 Every signed payload has these required common fields:
 
@@ -118,7 +130,7 @@ Type `operator-credential`. Data: `operator_id`, `workload_issuer`, `jurisdictio
 
 ## Workload binding
 
-Type `workload-binding`. Data: `operator_credential`, `model_manifest`, `session_key_id`, `session_public_key`, `device_evidence`, `verifier_result`, `runtime_digest`, and `assurance`. The public key uses RFC 9964 JWK encoding. Assurance is `pq-end-to-end` or `classical-dependency`. The verifier independently computes assurance from every trust dependency; it MUST NOT accept the issuer label as proof. Device evidence includes fresh challenge binding and protected session-key binding. A workload signature alone cannot prove those properties.
+Type `workload-binding`. Data: `operator_credential`, `model_manifest`, `session_key_id`, `session_public_key`, `device_evidence`, `verifier_result`, and `runtime_digest`. The public key is an RFC 8037 `OKP` JWK with curve `Ed25519`. Device evidence includes fresh challenge binding and protected session-key binding. A workload signature alone cannot prove those properties.
 
 Vendor evidence bytes live in the evidence store, referenced by artifact digest. Their format and appraisal rules are selected by an out-of-band configured hardware profile. Unsupported hardware profiles reject strict admission. `ispp/0` does not yet define a vendor-specific appraisal implementation.
 
@@ -132,7 +144,7 @@ Type `agent-presentation`, signed by the mandate's agent key. Data contains `cha
 
 ## Admission
 
-Type `admission`, signed by the provider. Data contains `challenge_id`, `request_binding`, `mandate`, `model_manifest`, `workload_binding`, `policy_digest`, `suite`, and `receipt_id`. Suite is exactly `ispp-pq-1`. Admission expiry is the deadline to start execution, not the final receipt deadline.
+Type `admission`, signed by the provider. Data contains `challenge_id`, `request_binding`, `mandate`, `model_manifest`, `workload_binding`, `policy_digest`, `suite`, and `receipt_id`. Suite is exactly `ispp-1`. Admission expiry is the deadline to start execution, not the final receipt deadline.
 
 ## Execution receipt
 
@@ -201,7 +213,7 @@ The request body is committed as sent, not reserialized. Content type MUST be `a
 {
   "version":"ispp/0",
   "origin":"https://api.example",
-  "suites":["ispp-pq-1"],
+  "suites":["ispp-1"],
   "challenge_path":"/ispp/v0/challenges",
   "admission_path":"/ispp/v0/admissions",
   "receipt_path_prefix":"/ispp/v0/receipts/",
@@ -220,7 +232,7 @@ Discovery does not establish issuer trust or authorize algorithm fallback. Clien
 ~~~json
 {
   "version":"ispp/0",
-  "suite":"ispp-pq-1",
+  "suite":"ispp-1",
   "path":"/v1/chat/completions",
   "model_manifest":"<sha384 digest>",
   "policy_digest":"<sha384 digest>",
@@ -235,7 +247,7 @@ Discovery does not establish issuer trust or authorize algorithm fallback. Clien
   "challenge_id":"<22-character identifier>",
   "nonce":"<43-character nonce>",
   "expires_at":1796385720,
-  "suite":"ispp-pq-1",
+  "suite":"ispp-1",
   "policy_digest":"<sha384 digest>",
   "required_evidence":["agent-mandate","model-manifest","workload-binding"]
 }
@@ -332,7 +344,7 @@ After streaming starts, HTTP status cannot change. Terminate according to the up
 
 Check resource limits and syntax first, then version and allowed algorithm, configured issuer key and status, JWS signature, canonical payload, type-specific fields, validity and audience, referenced evidence, policy, and binding. Only then consume the challenge or start execution. Never execute inference or settle payment merely because JSON parsing succeeds.
 
-A conforming implementation needs cross-implementation positive vectors and negative tests for duplicate keys, signature modification, algorithm substitution, revoked keys, unknown issuers, stale challenges, wrong audiences, substituted models, changed body bytes, excessive graph depth, provenance cycles, cross-tenant receipt access, concurrent replay, streaming truncation, and classical-only dependencies under strict PQ policy. This repository currently provides the specification, not those cryptographic test vectors.
+A conforming implementation needs cross-implementation positive vectors and negative tests for duplicate keys, signature modification, algorithm substitution, revoked keys, unknown issuers, stale challenges, wrong audiences, substituted models, changed body bytes, excessive graph depth, provenance cycles, cross-tenant receipt access, concurrent replay, and streaming truncation. This repository currently provides the specification, not those cryptographic test vectors.
 
 # IANA considerations
 

@@ -2,7 +2,7 @@
 
 Status: proposed wire contract, version `ispp/0`. No API server or cryptographic implementation exists in this repository. The local server only serves specifications.
 
-The authoritative payload and HTTP definitions are in [Wire Protocol and API](../specs/core/draft-ispp-wire-00.md). Cryptographic processing is in [Post-Quantum Security](../specs/extensions/draft-ispp-pq-00.md). These drafts define a prototype target, not a production security certification.
+The authoritative payload and HTTP definitions are in [Wire Protocol and API](../specs/core/draft-ispp-wire-00.md). These drafts define a prototype target, not a production security certification.
 
 | Surface | Contract |
 | --- | --- |
