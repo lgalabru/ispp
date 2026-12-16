@@ -4,8 +4,9 @@ docker-build:
 	docker build -t ispp-spec-tools .
 
 build:
-	docker run --rm -v "$$(pwd)":/data ispp-spec-tools /data/scripts/gen.sh
-	docker run --rm -v "$$(pwd)":/data ispp-spec-tools python3 /data/scripts/gen_index.py
+	# Run as the host user so artifacts/ stays writable by the copy below on Linux.
+	docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$(pwd)":/data ispp-spec-tools /data/scripts/gen.sh
+	docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$(pwd)":/data ispp-spec-tools python3 /data/scripts/gen_index.py
 	cp pages/index.html artifacts/index.html
 
 build-local:
